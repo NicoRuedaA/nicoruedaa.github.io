@@ -210,21 +210,56 @@ if (cform) {
   });
 }
 
-/* ---------------- playable embeds: the iframe is only created on click ---------------- */
-$$('[data-embed]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const box = btn.closest('.vid');
-    if (!box || box.querySelector('iframe')) return;
+/* ---------------- playable embeds: closable in-page modal ---------------- */
+const gmodal = $('#game-modal');
+if (gmodal) {
+  const gTitle = $('#gmodal-title');
+  const gExt = $('#gmodal-ext');
+  const gStage = $('#gmodal-stage');
+  const gClose = $('#gmodal-close');
+  const gBg = () => $$('body > :not(#game-modal):not(script)');
+  let lastTrigger = null;
+
+  const onModalEsc = (e) => { if (e.key === 'Escape') { e.preventDefault(); closeGameModal(); } };
+
+  function openGameModal(url, title, trigger) {
+    lastTrigger = trigger || null;
+    gTitle.textContent = title || '';
+    gExt.href = url;
+    gStage.innerHTML = '';
     const f = document.createElement('iframe');
-    f.src = btn.dataset.embed;
-    f.title = btn.dataset.title || '';
+    f.src = url;
+    f.title = title || '';
     f.allow = 'fullscreen; autoplay; gamepad';
     f.setAttribute('allowfullscreen', '');
-    box.appendChild(f);
-    box.classList.add('is-embedded');
-    f.focus();
+    gStage.appendChild(f);
+    gmodal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    gBg().forEach((el) => { el.inert = true; });
+    document.addEventListener('keydown', onModalEsc);
+    gClose.focus();
+  }
+
+  function closeGameModal() {
+    if (gmodal.hidden) return;
+    gStage.innerHTML = '';
+    gmodal.hidden = true;
+    document.body.style.overflow = '';
+    gBg().forEach((el) => { el.inert = false; });
+    document.removeEventListener('keydown', onModalEsc);
+    if (lastTrigger) { lastTrigger.focus(); lastTrigger = null; }
+  }
+
+  $$('[data-game-modal]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      openGameModal(el.dataset.gameModal, el.dataset.gameTitle || el.textContent.trim(), el);
+    });
   });
-});
+  gClose.addEventListener('click', closeGameModal);
+  gmodal.querySelectorAll('[data-gmodal-close]').forEach((el) => el.addEventListener('click', closeGameModal));
+}
 
 /* ---------------- gameplay loops that play while the pointer rests on them ---------------- */
 // animated WebP rather than <video>: it loops in every browser, Safari included
@@ -243,15 +278,22 @@ $$('[data-hover-src]').forEach((box) => {
   box.addEventListener('pointerleave', () => { if (img) img.hidden = true; });
 });
 
-/* ---------------- sprite strips (frog idle: 4 frames @ 400 ms, as in the game, looping while on screen) ---------------- */
+/* ---------------- sprite strips (frog idle: static by default, animates on mouse hover) ---------------- */
 $$('[data-sprite]').forEach((el) => {
   const n = Number(el.dataset.sprite), ms = Number(el.dataset.ms || 150);
+  const host = el.closest('.vid') || el.closest('.stage-sapo') || el;
   let i = 0, timer = 0;
+  el.style.backgroundPosition = '0% 0';
   const step = () => { i = (i + 1) % n; el.style.backgroundPosition = `${(i / (n - 1)) * 100}% 0`; };
-  const play = () => { if (!timer && !reducedMotion()) timer = setInterval(step, ms); };
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) play(); else { clearInterval(timer); timer = 0; }
-  }).observe(el);
+  host.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse' || reducedMotion()) return;
+    if (!timer) timer = setInterval(step, ms);
+  });
+  host.addEventListener('pointerleave', () => {
+    if (timer) { clearInterval(timer); timer = 0; }
+    i = 0;
+    el.style.backgroundPosition = '0% 0';
+  });
 });
 
 /* ---------------- Mobalike: 100 / (100 + armor) ---------------- */
