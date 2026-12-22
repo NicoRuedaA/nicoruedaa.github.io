@@ -217,6 +217,16 @@ if (gmodal) {
   const gExt = $('#gmodal-ext');
   const gStage = $('#gmodal-stage');
   const gClose = $('#gmodal-close');
+  const gKeys = $('#gmodal-keys');
+  // read from each game's input code, not from memory: keep in step with the builds
+  const KEYS = {
+    'Sapo Mafioso': ['A/D o flechas: mover · W o ↑: saltar (doble salto) · Shift: correr · Espacio: lengüetazo', 'A/D or arrows: move · W or ↑: jump (double jump) · Shift: run · Space: tongue attack'],
+    'Catpire Survivors': ['WASD: mover · Clic: disparar y elegir mejoras', 'WASD: move · Click: shoot and pick upgrades'],
+    'Mobalike': ['WASD: mover · Shift: correr · Espacio: esquivar · Clic derecho: apuntar · Mantener y soltar clic izquierdo: disparar · R: recargar · 1–4: habilidades', 'WASD: move · Shift: sprint · Space: dash · Right click: aim · Hold and release left click: shoot · R: reload · 1–4: abilities'],
+    'U.DnD-Combat': ['Ratón: clic en una figura, elegir Move o Attack y clic en la casilla', 'Mouse: click a figure, choose Move or Attack, then click a tile'],
+    'Isometric Tactics': ['Clic: seleccionar unidad y casilla · Rueda: zoom · Esc: pausa', 'Click: select unit and tile · Wheel: zoom · Esc: pause'],
+    'Brain Fighter': ['Jugador 1: Q W A S · Jugador 2: I O J K · También táctil', 'Player 1: Q W A S · Player 2: I O J K · Touch works too'],
+  };
   const gBg = () => $$('body > :not(#game-modal):not(script)');
   let lastTrigger = null;
 
@@ -226,6 +236,9 @@ if (gmodal) {
     lastTrigger = trigger || null;
     gTitle.textContent = title || '';
     gExt.href = url;
+    const keys = KEYS[title];
+    gKeys.hidden = !keys;
+    if (keys) setBi(gKeys, keys[0], keys[1]);
     gStage.innerHTML = '';
     const f = document.createElement('iframe');
     f.src = url;
@@ -522,6 +535,13 @@ const openCase = () => {
 // only an in-page link opens a case; every load starts with all of them closed
 // (Chrome expands a <details> by itself when the URL fragment points inside it)
 window.addEventListener('hashchange', openCase);
+$$('[data-open-case]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  const d = $(`details[data-case="${a.dataset.openCase}"]`);
+  d.open = true;
+  d.scrollIntoView();
+  d.querySelector('summary').focus({ preventScroll: true });
+}));
 const closeCases = () => $$('details.acc[open]').forEach((d) => { d.open = false; });
 closeCases();
 window.addEventListener('load', closeCases, { once: true });

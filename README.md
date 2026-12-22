@@ -2,7 +2,7 @@
 
 Web personal de **Nico Rueda**, servida con GitHub Pages en <https://nicorueda.dev> (el dominio está en `CNAME`).
 
-Sitio estático: HTML, CSS y JavaScript sin frameworks ni paso de build, bilingüe (ES/EN). Todo lo escrito y dibujado a mano son fotos reales de sus cuadernos. Los títulos en inglés (`assets/cuaderno/titulos/en-*.webp`) están compuestos con letras recortadas de los títulos en español.
+Sitio estático: HTML, CSS y JavaScript sin frameworks ni paso de build, bilingüe (ES/EN). Todo lo escrito y dibujado a mano son fotos reales de sus cuadernos. Los títulos en inglés (`assets/cuaderno/titulos/en-*.webp`) y «Prototipos», «jefe» y «final» están compuestos con letras recortadas de otros títulos escaneados.
 
 ## Despliegue
 
